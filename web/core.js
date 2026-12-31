@@ -675,7 +675,7 @@ function newPassage(book){
   }).catch(function(){if(tok!==pasTok)return;pas=null;lastSummary='The bookshelf did not load. Try again.';paintReview();});
 }
 function explain(P){
-  if(!sample){P.failed='Explanations need AI. Connect it in Settings.';return;}
+  if(!sample){P.failed='Explanations need AI. Connect it in Settings.';if(pas&&pas.p===P&&view()==='review')paintReview();return;}
   P.failed='';
   function go(fix){
     var opts={modelTier:'default'},timer=null;
@@ -1164,6 +1164,7 @@ function start(){
 Host.on('resume',function(){if(loaded&&!session&&!pas&&!spreading)repaint();else paintCounts();});
 Host.on('pause',function(){if(listening)Host.call('sttStop',{}).catch(function(){});});
 /* A word or sentence sent from another app. */
+Host.on('theme',function(p){document.documentElement.dataset.theme=p.dark?'dark':'light';});
 Host.on('incoming',function(p){
   var t=String(p.text||'').replace(/\s+/g,' ').trim();if(!t||view()==='setup')return;
   modalId=null;paintModal();if(view()!=='lookup')location.hash='#lookup';

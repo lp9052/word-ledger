@@ -6,7 +6,9 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.graphics.Insets;
+import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -14,7 +16,9 @@ import android.provider.MediaStore;
 import android.speech.SpeechRecognizer;
 import android.util.AtomicFile;
 import android.util.Log;
+import android.view.View;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
@@ -104,6 +108,26 @@ public final class MainActivity extends Activity implements Http.GoogleToken {
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
         if (state == null) take(getIntent());
         web.loadUrl(HOME);
+    }
+
+    /** Dark mode can change in the middle of a quiz, so the page is recoloured in place instead of being started again. */
+    @SuppressWarnings("deprecation")
+    @Override public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        boolean dark = (c.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        int paper = getColor(R.color.paper);
+        getWindow().setBackgroundDrawable(new ColorDrawable(paper));
+        web.setBackgroundColor(paper);
+        View decor = getWindow().getDecorView();
+        if (Build.VERSION.SDK_INT >= 30) {
+            int bars = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            WindowInsetsController w = decor.getWindowInsetsController();
+            if (w != null) w.setSystemBarsAppearance(dark ? 0 : bars, bars);
+        } else {
+            int bars = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR, now = decor.getSystemUiVisibility();
+            decor.setSystemUiVisibility(dark ? now & ~bars : now | bars);
+        }
+        try { event("theme", new JSONObject().put("dark", dark)); } catch (JSONException e) { throw new IllegalStateException(e); }
     }
 
     private void back() {

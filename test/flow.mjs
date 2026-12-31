@@ -15,6 +15,10 @@ export default async function({br,device,mkDevice,drive,ok,COPY,fs,sleep}){
  await p.look('zzqxv');ok(await p.has('is not in the dictionary'),'unknown word explained');
  await p.evaluate(()=>location.hash='#words');await p.tap2('#bulkBtn');await p.type('#bulkText','lugubrious\ncandor, obdurate\nxqzt');await p.btn('Add words');ok(await p.has('Added 3'),'bulk add from dictionary',await p.txt('#bulkNote'));await p.shot('05-words-small');
  await p.tap2('#backupBtn');ok(await p.has('not connected yet'),'backup points to Settings');
+ // reading without AI says so
+ await p.evaluate(()=>{location.hash='#review'});await p.btn('Open a page');ok(await p.has('Explanations need AI')&&!(await p.txt('#review')).includes('being written'),'reading page without AI says it needs AI');await p.evaluate(()=>window.__host.back());
+ // changing dark mode keeps the page
+ await p.evaluate(()=>{window.__same=1;window.__host.event('theme',{dark:true})});ok(await p.evaluate(()=>window.__same===1&&getComputedStyle(document.body).backgroundColor==='rgb(17, 19, 24)'),'dark mode switches in place');await p.evaluate(()=>window.__host.event('theme',{dark:false}));ok(await p.evaluate(()=>getComputedStyle(document.body).backgroundColor==='rgb(250, 250, 250)'),'and back to light');
  // settings: AI
  await p.evaluate(()=>location.hash='#settings');await p.shot('06-settings');await p.type('#aiKey','sk-good');await p.btn('Connect Claude');ok(await p.has('Claude is connected'),'AI connects');
  ok(await p.$eval('#aiModel',e=>e.value)==='claude-opus-5-6','best model chosen');ok(d1.lastBody.model==='claude-haiku-5-5','key test uses the cheap model');
@@ -82,6 +86,14 @@ export default async function({br,device,mkDevice,drive,ok,COPY,fs,sleep}){
  for(const [w,z] of [[412,100],[412,115],[412,130],[412,200],[384,100],[360,100],[360,130],[320,100],[320,130]]){await p.setViewport({width:w,height:892,deviceScaleFactor:2,isMobile:true,hasTouch:true});await p.evaluate(z=>{document.documentElement.style.webkitTextSizeAdjust=z+'%'},z);
   for(const h of ['lookup','review','words','settings']){await p.evaluate(h=>{location.hash='#'+h},h);await sleep(60);await p.evaluate(()=>dispatchEvent(new Event('resize')));const b=await clash();if(b.length||w===360)await p.shot('20-'+h+'-'+w+'-'+z);ok(!b.length,`no overlap: ${h} at ${w}px, text ${z}%`,b.slice(0,4))}}
  await p.setViewport({width:412,height:892,deviceScaleFactor:2,isMobile:true,hasTouch:true});await p.evaluate(()=>{document.documentElement.style.webkitTextSizeAdjust=''});
+ // a full card beats a newer dictionary card, in both directions, and both devices agree
+ const m=await p.evaluate(async()=>{const full=(u,n)=>({k:'words/zzfull',u,d:{word:'zzfull',definition:'full',reviews:n||0}}),lite=(u,n)=>({k:'words/zzfull',u,d:{word:'zzfull',definition:'plain',lite:true,reviews:n||0}}),
+   rec=()=>JSON.stringify(Store.all().find(r=>r.k==='words/zzfull')),wipe=async()=>{await Store.db.doc('words/zzfull').delete()},T=Date.now()+1e6,out={};
+  await Store.merge([lite(T)]);const a=await Store.merge([full(5)],true);out.a=[a.changed,Store.get('words/zzfull').definition];const one=rec();await Store.merge([lite(T)]);out.stable=rec()===one;
+  await Store.merge([lite(T+10)]);out.b=[Store.get('words/zzfull').definition,JSON.parse(rec()).u===T+11];
+  await Store.merge([{k:'words/zzfull',u:T+20,x:1}]);out.del=Store.get('words/zzfull');
+  await Store.merge([full(T+30)]);await Store.merge([lite(T+40,3)]);out.reviewed=Store.get('words/zzfull').definition;await wipe();return out});
+ ok(m.a[0]===1&&m.a[1]==='full','a restored full card replaces a newer plain one',m);ok(m.stable&&m.b[0]==='full'&&m.b[1],'a full card survives a newer plain one from sync',m);ok(m.del===null,'a later deletion still wins',m);ok(m.reviewed==='plain','a plain card with more reviews is kept',m);
  const bodyKeys=JSON.stringify(await p.evaluate(()=>Store.exportText()));ok(!/sk-/.test(bodyKeys)&&!/sk-/.test(d1.snap),'keys never reach copies or sync');
  for(const [n,x] of [['phone',p],['second',q],['restored',r]])ok(!x.errors.length,n+': no page errors',x.errors.slice(0,5));
 }

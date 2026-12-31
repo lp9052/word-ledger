@@ -40,7 +40,7 @@ function drivePanel(){
 function wordsPanel(first){
   var n=Store.count();
   return '<div class="panel"><h2>Your words'+(n?'<span class="c">'+n.toLocaleString()+' saved</span>':'')+'</h2>'+
-    '<p class="note">'+(first?'Have words from the claude.ai version or another device? Open the copy you saved, a file ending in .json. Your tiers and review dates come with it.':'Open a saved copy to add its words to this device. Where both have a word, the newer card stays.')+'</p>'+
+    '<p class="note">'+(first?'Have words from the claude.ai version or another device? Open the copy you saved, a file ending in .json. Your tiers and review dates come with it.':'Open a saved copy to add its words to this device. Where both have a word, the newer card stays, but a full card is never replaced by a plain dictionary one.')+'</p>'+
     '<label class="filebtn">'+(busy==='import'?'Adding words…':'Open a saved copy')+'<input type="file" id="impFile" accept="application/json,.json"'+(busy?' disabled':'')+'></label>'+
     (first?'':'<button data-set="expjson"'+(n?'':' disabled')+'>Save a full copy</button><button data-set="expcsv"'+(n?'':' disabled')+'>Save as a spreadsheet</button>')+noteHtml('words')+'</div>';
 }
