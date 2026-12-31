@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Ledger</title>
+<link rel="icon" href="data:,">
+<link href="style.css" rel="stylesheet">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Word Ledger</h1>
+    <nav aria-label="Views">
+      <a href="#lookup" data-nav="lookup">Look up</a>
+      <a href="#review" data-nav="review">Review<span class="n" id="dueN"></span></a>
+      <a href="#words" data-nav="words">Words<span class="n" id="allN"></span></a>
+    </nav>
+    <a class="gear" href="#settings" data-nav="settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></a>
+  </header>
+
+  <section id="v-lookup">
+    <form class="lookup" id="askForm" autocomplete="off"><div class="ask">
+      <input id="q" type="text" placeholder="Type a word" aria-label="Word to look up" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+      <button type="button" id="mic" class="icon" hidden aria-label="Say the word" title="Say the word"><svg class="i-mic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg><svg class="i-stop" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+      <button type="submit" class="primary icon" id="go" aria-label="Look up" title="Look up"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
+    </div>
+    <input class="ctx" id="ctx" type="text" placeholder="Optional: the sentence you found it in" aria-label="Sentence you found it in">
+    </form>
+    <p class="note" id="status" role="status"></p>
+    <div id="result"></div>
+  </section>
+
+  <section id="v-review" hidden>
+    <div id="review"></div>
+  </section>
+
+  <section id="v-words" hidden>
+    <input class="ctx" id="filter" type="search" placeholder="Filter saved words" aria-label="Filter saved words">
+    <div class="row">
+      <button id="bulkBtn" class="icon tool" data-act="bulk" aria-label="Add many words" title="Add many words"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 12h10M4 18h6"/><path d="M18 14v6M15 17h6"/></svg></button>
+      <button id="selBtn" class="icon tool" data-act="selmode" aria-label="Select words" title="Select words"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></button>
+      <button id="delSel" data-act="delsel" hidden>Remove selected</button>
+      <button id="backupBtn" class="icon tool" data-act="backup" hidden aria-label="Back up to Google Drive" title="Back up to Google Drive"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10.5 3.75 3.75 0 0 1 17.5 18"/><path d="M12 19v-7M9 14.5l3-3 3 3"/></svg></button>
+      <button id="stageBtn" class="icon tool" data-act="stagepanel" aria-label="Filter by stage" title="Filter by stage" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6.2 7.4V18l-3.6 2v-7.6z"/></svg></button>
+    </div>
+    <div class="row" id="stagePanel" hidden></div>
+    <div class="card" id="bulk" hidden>
+      <label class="note" for="bulkText">Words to add, one per line or separated by commas</label>
+      <textarea id="bulkText" autocapitalize="off" autocorrect="off" spellcheck="false" rows="6"></textarea>
+      <label class="note" for="bulkPhoto">Or read them from a photo of a word list, such as a Kindle vocabulary screen</label>
+      <input id="bulkPhoto" type="file" accept="image/*">
+      <div class="row"><button class="primary" id="bulkGo" data-act="bulkgo">Add words</button></div>
+      <p class="note" id="bulkNote" role="status"></p>
+    </div>
+    <p class="note" id="wstatus" role="status"></p>
+    <div id="list"></div>
+  </section>
+
+  <section id="v-settings" hidden></section>
+  <section id="v-setup" hidden></section>
+</div>
+<div class="toast" id="toast" hidden role="status"><span id="toastMsg"></span><button class="small" id="toastUndo" data-act="undo">Undo</button></div>
+<div class="modal" id="modal" hidden><div class="sheet" id="modalBody" role="dialog" aria-modal="true" aria-label="Word card"></div></div>
+
+<script src="host.js"></script>
+<script src="store.js"></script>
+<script src="ai.js"></script>
+<script src="drive.js"></script>
+<script src="core.js"></script>
+<script src="setup.js"></script>
+</body>
+</html>

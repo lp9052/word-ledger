@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the plain copy of the words. The AI key can be read on this phone alone, so it is never included. -->
+<data-extraction-rules>
+    <cloud-backup><include domain="file" path="copy/" /></cloud-backup>
+    <device-transfer><include domain="file" path="copy/" /></device-transfer>
+</data-extraction-rules>
