@@ -30,6 +30,13 @@ h1{white-space:nowrap;flex:none;padding-bottom:7px}
 header a.gear{flex:none;color:var(--muted);padding:6px 2px 6px 6px;line-height:0;border-radius:8px}
 header a.gear[aria-current="page"]{color:var(--accent)}
 .in-setup header nav,.in-setup header .gear{display:none}
+/* set by fitHeader() when a larger text or display size leaves too little room: first the name goes, then the counts, then the tabs take their own line */
+.tight1 h1,.tight2 nav .n{display:none}
+.tight1 nav{max-width:none}
+.tight3 header{flex-wrap:wrap}
+.tight3 nav{order:1;flex:1 0 100%}
+.tight3 .gear{margin-left:auto}
+.in-setup h1{display:block}
 .panel{display:flex;flex-direction:column;gap:12px}
 .panel .ctx{font-size:16px}
 .panel .seg{grid-template-columns:repeat(3,1fr)}

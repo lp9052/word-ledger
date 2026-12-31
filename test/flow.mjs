@@ -73,6 +73,15 @@ export default async function({br,device,mkDevice,drive,ok,COPY,fs,sleep}){
  await p.evaluate(()=>{location.hash='#settings'});await p.btn('Save a full copy');await p.has('Saved.');await p.btn('Save as a spreadsheet');await sleep(100);ok(d1.saved.length===2&&JSON.parse(d1.saved[0].text).recs.length>=cnt,'exports');
  // other providers
  for(const [name,main,host] of [['Gemini','gemini-3.5-pro','google'],['Other','gpt-5.5','openai']]){await p.btn('Change key');await p.btn(name);await p.type('#aiKey','sk-x');await p.btn(name==='Other'?'Connect service':'Connect Gemini');ok(await p.has(name+' is connected'),name+' connects',await p.txt('#v-settings'));ok(await p.$eval('#aiModel',e=>e.value)===main,name+' model');const w=name==='Other'?'mellifluous':'verisimilitude';await p.evaluate(w=>Store.db.doc('words/'+w).delete().catch(()=>{}),w);await sleep(120);await p.look(w);ok(await p.has('by '+main,'#result')&&d1.lastUrl.includes(host),name+' lookup');await p.evaluate(()=>{location.hash='#settings'})}
+ // nothing overlaps on narrow screens or with large phone text
+ const clash=()=>p.evaluate(()=>{const v=e=>{const r=e.getBoundingClientRect();return r.width&&r.height&&getComputedStyle(e).visibility!=='hidden'?r:null},bad=[];
+  if(document.documentElement.scrollWidth>innerWidth)bad.push('scrolls sideways '+document.documentElement.scrollWidth);
+  const els=[...document.querySelectorAll('header h1,header a,section:not([hidden]) button,section:not([hidden]) a,section:not([hidden]) input,section:not([hidden]) select')].slice(0,120).map(e=>[e,v(e)]).filter(x=>x[1]);
+  for(const [e,r] of els){if(r.right>innerWidth+1||r.left<-1)bad.push('off screen: '+(e.innerText||e.id));for(const [f,q] of els)if(e!==f&&!e.contains(f)&&!f.contains(e)&&(e.compareDocumentPosition(f)&4)&&Math.min(r.right,q.right)-Math.max(r.left,q.left)>1&&Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top)>1&&!e.closest('.filebtn'))bad.push((e.innerText||e.id||e.className)+' / '+(f.innerText||f.id||f.className))}
+  return bad});
+ for(const [w,z] of [[412,100],[412,115],[412,130],[412,200],[384,100],[360,100],[360,130],[320,100],[320,130]]){await p.setViewport({width:w,height:892,deviceScaleFactor:2,isMobile:true,hasTouch:true});await p.evaluate(z=>{document.documentElement.style.webkitTextSizeAdjust=z+'%'},z);
+  for(const h of ['lookup','review','words','settings']){await p.evaluate(h=>{location.hash='#'+h},h);await sleep(60);await p.evaluate(()=>dispatchEvent(new Event('resize')));const b=await clash();if(b.length||w===360)await p.shot('20-'+h+'-'+w+'-'+z);ok(!b.length,`no overlap: ${h} at ${w}px, text ${z}%`,b.slice(0,4))}}
+ await p.setViewport({width:412,height:892,deviceScaleFactor:2,isMobile:true,hasTouch:true});await p.evaluate(()=>{document.documentElement.style.webkitTextSizeAdjust=''});
  const bodyKeys=JSON.stringify(await p.evaluate(()=>Store.exportText()));ok(!/sk-/.test(bodyKeys)&&!/sk-/.test(d1.snap),'keys never reach copies or sync');
  for(const [n,x] of [['phone',p],['second',q],['restored',r]])ok(!x.errors.length,n+': no page errors',x.errors.slice(0,5));
 }

@@ -994,10 +994,19 @@ function reviewNow(id){
 
 /* ---------- shell ---------- */
 function fmt(n){return n<1000?String(n):n<10000?(Math.floor(n/100)/10)+'k':Math.floor(n/1000)+'k';}
-function paintCounts(){var d=loaded?dueList().length:0;$('dueN').textContent=d?(d>99?'99+':d):'';$('allN').textContent=loaded&&words.size?fmt(words.size):'';}
+function paintCounts(){var d=loaded?dueList().length:0;$('dueN').textContent=d?(d>99?'99+':d):'';$('allN').textContent=loaded&&words.size?fmt(words.size):'';fitHeader();}
+/* The tabs and the Settings button must never run into each other, whatever the phone's text or display size. */
+function fitHeader(){
+  var b=document.body,h=document.querySelector('header'),g=h.querySelector('.gear'),t=h.querySelectorAll('nav a');b.classList.remove('tight1','tight2','tight3');
+  for(var i=1;i<=3;i++){
+    if(b.classList.contains('in-setup'))return;
+    if(t[t.length-1].getBoundingClientRect().right<=g.getBoundingClientRect().left&&h.scrollWidth<=h.clientWidth)return;
+    b.classList.add('tight'+i);}
+}
+addEventListener('resize',fitHeader);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHeader);
 function view(){var v=(location.hash||'').slice(1);return v==='review'||v==='words'||v==='settings'||v==='setup'?v:'lookup';}
 function route(){
-  var v=view();['lookup','review','words','settings','setup'].forEach(function(n){$('v-'+n).hidden=n!==v;});document.body.classList.toggle('in-setup',v==='setup');
+  var v=view();['lookup','review','words','settings','setup'].forEach(function(n){$('v-'+n).hidden=n!==v;});document.body.classList.toggle('in-setup',v==='setup');fitHeader();
   document.querySelectorAll('nav a').forEach(function(a){if(a.dataset.nav===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   if(v==='review')paintReview();
   if(v==='words'){confirmBatch=false;paintList();if(lastBackupAt&&!$('wstatus').textContent)wstatus('Last backup '+day(lastBackupAt)+'.');}
